@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Workshop, Machine, Material, MaterialMovement, Part, FinishedGood
+from .models import Workshop, Machine, Material, MaterialMovement, Part, FinishedGood, InventoryLog
 
 
 @admin.register(Workshop)
@@ -39,3 +39,12 @@ class PartAdmin(admin.ModelAdmin):
 class FinishedGoodAdmin(admin.ModelAdmin):
     list_display = ('part', 'quantity', 'location')
     search_fields = ('part__name', 'location')
+
+
+@admin.register(InventoryLog)
+class InventoryLogAdmin(admin.ModelAdmin):
+    list_display = ('material', 'user', 'change_amount', 'old_value', 'new_value', 'created_at', 'comment')
+    list_filter = ('created_at', 'user')
+    search_fields = ('material__name', 'comment')
+    date_hierarchy = 'created_at'
+    readonly_fields = ('material', 'user', 'change_amount', 'old_value', 'new_value', 'created_at', 'comment')
