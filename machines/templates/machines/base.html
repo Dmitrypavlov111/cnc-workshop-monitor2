@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Мониторинг цеха ООО БС{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes pulse-working {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.4); }
+            50% { box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); }
+        }
+        @keyframes pulse-fault {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+            50% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+        }
+        .machine-working { animation: pulse-working 2s infinite; }
+        .machine-fault { animation: pulse-fault 1s infinite; }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="bg-slate-100 min-h-screen flex flex-col">
+
+    <!-- Шапка с навигацией -->
+    <header class="bg-slate-900 text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4">
+            <!-- Верхняя часть шапки -->
+            <div class="py-4 flex items-center justify-between">
+                <h1 class="text-2xl font-bold tracking-tight">
+                    🏭 Мониторинг цеха ООО БС
+                </h1>
+            </div>
+            
+            <!-- Навигация (вкладки) -->
+            <nav class="flex gap-1 -mb-px">
+                <a href="{% url 'dashboard' %}" 
+                   class="px-5 py-3 rounded-t-lg font-medium transition-colors
+                          {% if request.resolver_match.url_name == 'dashboard' %}
+                             bg-white text-slate-900
+                          {% else %}
+                             text-slate-300 hover:text-white hover:bg-slate-800
+                          {% endif %}">
+                    🏭 Схема цеха
+                </a>
+                <a href="{% url 'warehouse_list' %}" 
+                   class="px-5 py-3 rounded-t-lg font-medium transition-colors
+                          {% if request.resolver_match.url_name == 'warehouse_list' %}
+                             bg-white text-slate-900
+                          {% else %}
+                             text-slate-300 hover:text-white hover:bg-slate-800
+                          {% endif %}">
+                    📦 Склад сырья
+                </a>
+                <a href="{% url 'finished_list' %}" 
+                   class="px-5 py-3 rounded-t-lg font-medium transition-colors
+                          {% if request.resolver_match.url_name == 'finished_list' %}
+                             bg-white text-slate-900
+                          {% else %}
+                             text-slate-300 hover:text-white hover:bg-slate-800
+                          {% endif %}">
+                    🏷️ Склад ГП
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Основной контент -->
+    <main class="flex-1">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Подвал -->
+    <footer class="bg-slate-800 text-slate-400 py-4 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 text-center text-sm">
+            <p>CNC Workshop Monitor &copy; 2026 | Мониторинг цеха ООО БС</p>
+        </div>
+    </footer>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,5 +1,5 @@
 from django.shortcuts import render, get_object_or_404
-from .models import Machine
+from .models import Machine, Material, FinishedGood
 
 
 def dashboard(request):
@@ -18,3 +18,21 @@ def machine_detail(request, pk):
         'machine': machine,
     }
     return render(request, 'machines/machine_detail.html', context)
+
+
+def warehouse_list(request):
+    """Склад сырья — список всех материалов."""
+    materials = Material.objects.all().order_by('name')
+    context = {
+        'materials': materials,
+    }
+    return render(request, 'machines/warehouse.html', context)
+
+
+def finished_list(request):
+    """Склад готовой продукции — список всех ГП."""
+    finished_goods = FinishedGood.objects.select_related('part').all().order_by('part__name')
+    context = {
+        'finished_goods': finished_goods,
+    }
+    return render(request, 'machines/finished.html', context)
