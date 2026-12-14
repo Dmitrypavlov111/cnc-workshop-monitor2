@@ -1,115 +1,60 @@
-from django.shortcuts import render, get_object_or_404, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.db.models import Q
-from .models import Machine, Material, FinishedGood, Part
+from .models import Machine, Material, FinishedGood, Part, InventoryLog
 from .forms import MaterialForm, PartForm
 
-
 def dashboard(request):
-    """Главная страница — схема цеха со станками."""
-    machines = Machine.objects.all().order_by('number')
-    context = {
-        'machines': machines,
-    }
-    return render(request, 'machines/dashboard.html', context)
-
+    return render(request, 'machines/dashboard.html', {'machines': Machine.objects.all().order_by('number')})
 
 def machine_detail(request, pk):
-    """Страница просмотра информации о станке (для мастера)."""
-    machine = get_object_or_404(Machine, pk=pk)
-    context = {
-        'machine': machine,
-    }
-    return render(request, 'machines/machine_detail.html', context)
-
+    return render(request, 'machines/machine_detail.html', {'machine': get_object_or_404(Machine, pk=pk)})
 
 def warehouse_list(request):
-    """Склад сырья — список всех материалов с поиском."""
-    search_query = request.GET.get('search', '').strip()
-    materials = Material.objects.all().order_by('name')
-    
-    # Фильтрация по поисковому запросу
-    if search_query:
-        materials = materials.filter(
-            Q(name__icontains=search_query) | 
-            Q(article__icontains=search_query)
-        )
-    
-    context = {
-        'materials': materials,
-        'search_query': search_query,
-    }
-    return render(request, 'machines/warehouse.html', context)
-
+    query = request.GET.get('search')
+    materials = Material.objects.filter(Q(name__icontains=query) | Q(article__icontains=query)) if query else Material.objects.all()
+    return render(request, 'machines/warehouse.html', {'materials': materials})
 
 def finished_list(request):
-    """Склад готовой продукции — список всех ГП с поиском."""
-    search_query = request.GET.get('search', '').strip()
-    finished_goods = FinishedGood.objects.select_related('part').all().order_by('part__name')
-    
-    # Фильтрация по поисковому запросу
-    if search_query:
-        finished_goods = finished_goods.filter(
-            Q(part__name__icontains=search_query) | 
-            Q(part__article__icontains=search_query)
-        )
-    
-    context = {
-        'finished_goods': finished_goods,
-        'search_query': search_query,
-    }
-    return render(request, 'machines/finished.html', context)
-
+    query = request.GET.get('search')
+    finished = FinishedGood.objects.filter(Q(part__name__icontains=query) | Q(part__article__icontains=query)) if query else FinishedGood.objects.all()
+    return render(request, 'machines/finished.html', {'finished_goods': finished})
 
 def add_material(request):
-    """Добавление нового материала."""
-    if request.method == 'POST':
-        form = MaterialForm(request.POST)
-        if form.is_valid():
-            form.save()
-            return redirect('warehouse_list')
-    else:
-        form = MaterialForm()
-    
-    context = {
-        'form': form,
-        'title': 'Добавить материал',
-        'cancel_url': 'warehouse_list',
-    }
-    return render(request, 'machines/form.html', context)
-
+    form = MaterialForm(request.POST or None)
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        return redirect('warehouse_list')
+    return render(request, 'machines/form.html', {'form': form, 'title': 'Добавить материал'})
 
 def add_part(request):
-    """Добавление новой детали."""
-    if request.method == 'POST':
-        form = PartForm(request.POST)
-        if form.is_valid():
-            form.save()
-            return redirect('finished_list')
-    else:
-        form = PartForm()
-    
-    context = {
-        'form': form,
-        'title': 'Добавить деталь',
-        'cancel_url': 'finished_list',
-    }
-    return render(request, 'machines/form.html', context)
-
+    form = PartForm(request.POST or None)
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        return redirect('finished_list')
+    return render(request, 'machines/form.html', {'form': form, 'title': 'Добавить деталь'})
 
 def edit_material(request, pk):
-    """Редактирование материала."""
     material = get_object_or_404(Material, pk=pk)
-    
     if request.method == 'POST':
+        old_stock = material.current_stock
         form = MaterialForm(request.POST, instance=material)
         if form.is_valid():
-            form.save()
+            saved_material = form.save()
+            new_stock = saved_material.current_stock
+            if old_stock != new_stock:
+                InventoryLog.objects.create(
+                    material=saved_material,
+                    user=request.user if request.user.is_authenticated else None,
+                    change_amount=new_stock - old_stock,
+                    old_value=old_stock,
+                    new_value=new_stock,
+                    comment="Ручная корректировка остатка"
+                )
             return redirect('warehouse_list')
     else:
         form = MaterialForm(instance=material)
-    
-    context = {
-        'form': form,
-        'material': material,
-    }
-    return render(request, 'machines/edit_material.html', context)
+    return render(request, 'machines/form.html', {'form': form, 'title': f'Редактировать: {material.name}'})
+
+def inventory_history(request):
+    logs = InventoryLog.objects.all().order_by('-created_at')
+    return render(request, 'machines/history.html', {'logs': logs})
