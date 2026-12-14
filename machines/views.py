@@ -94,3 +94,22 @@ def add_part(request):
         'cancel_url': 'finished_list',
     }
     return render(request, 'machines/form.html', context)
+
+
+def edit_material(request, pk):
+    """Редактирование материала."""
+    material = get_object_or_404(Material, pk=pk)
+    
+    if request.method == 'POST':
+        form = MaterialForm(request.POST, instance=material)
+        if form.is_valid():
+            form.save()
+            return redirect('warehouse_list')
+    else:
+        form = MaterialForm(instance=material)
+    
+    context = {
+        'form': form,
+        'material': material,
+    }
+    return render(request, 'machines/edit_material.html', context)
