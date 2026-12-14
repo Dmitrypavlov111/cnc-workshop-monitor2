@@ -37,30 +37,8 @@
             <p class="text-slate-500 text-sm">План расположения оборудования</p>
         </div>
 
-        <!-- Склад материалов (сверху) -->
-        <div class="mb-6">
-            <div class="bg-slate-200 border-2 border-dashed border-slate-400 rounded-xl p-4 text-center">
-                <div class="flex items-center justify-center gap-3">
-                    <span class="text-3xl">📦</span>
-                    <div>
-                        <p class="font-bold text-slate-700 text-lg">Склад материалов</p>
-                        <p class="text-slate-500 text-sm">Заготовки и расходные материалы</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Стрелка от склада к станкам -->
-        <div class="flex justify-center mb-4">
-            <div class="flex flex-col items-center text-slate-400">
-                <div class="w-0.5 h-4 bg-slate-300"></div>
-                <span class="text-xs">▼ Заготовки</span>
-                <div class="w-0.5 h-4 bg-slate-300"></div>
-            </div>
-        </div>
-
         <!-- Сетка станков 3x3 -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
             {% for machine in machines %}
             <!-- Станок {{ machine.number }} -->
             <a href="{% url 'machine_detail' machine.pk %}" class="block cursor-pointer">
@@ -128,28 +106,6 @@
                 <p class="text-sm mt-2">Добавьте станки через админ-панель</p>
             </div>
             {% endfor %}
-        </div>
-
-        <!-- Стрелка от станков к складу готовой продукции -->
-        <div class="flex justify-center mb-4">
-            <div class="flex flex-col items-center text-slate-400">
-                <div class="w-0.5 h-4 bg-slate-300"></div>
-                <span class="text-xs">▼ Готовая продукция</span>
-                <div class="w-0.5 h-4 bg-slate-300"></div>
-            </div>
-        </div>
-
-        <!-- Склад готовой продукции (снизу) -->
-        <div class="mt-6">
-            <div class="bg-slate-200 border-2 border-dashed border-slate-400 rounded-xl p-4 text-center">
-                <div class="flex items-center justify-center gap-3">
-                    <span class="text-3xl">🏷️</span>
-                    <div>
-                        <p class="font-bold text-slate-700 text-lg">Склад готовой продукции</p>
-                        <p class="text-slate-500 text-sm">Готовые детали и изделия</p>
-                    </div>
-                </div>
-            </div>
         </div>
 
     </div>
